@@ -4,12 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NexaMarket — Global USDT Freelance & Digital Services</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2310b981'/><text x='50' y='68' font-size='58' font-family='sans-serif' font-weight='bold' fill='%23090d16' text-anchor='middle'>N</text></svg>" />
+  <link rel="manifest" href="manifest.json" />
   <script>document.write('<scr'+'ipt src="https://cdn.'+'tailwindcss.com"></scr'+'ipt>');</script>
-    <link rel="manifest" href="manifest.json" />
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background-color: #090d16; color: #f8fafc; }
     .gold-grad { background: linear-gradient(135deg, #10b981 0%, #059669 50%, #f59e0b 100%); }
     .card-glass { background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(148, 163, 184, 0.14); backdrop-filter: blur(12px); }
+    .wm-box { position: relative; overflow: hidden; user-select: none; }
+    .wm-overlay { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(-30deg, rgba(245,158,11,0.12) 0 20px, transparent 20px 45px); }
+    .wm-text { font-size: 18px; font-weight: 900; color: rgba(255,255,255,0.65); text-shadow: 0 2px 8px #000; transform: rotate(-20deg); text-align: center; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -25,16 +29,16 @@
       <div class="flex items-center gap-2">
         <button onclick="toggleLang()" id="langBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 border border-slate-700">فارسی / دری</button>
         <button onclick="openModal('postModal')" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow" data-i18n="postBtn">+ Post Service</button>
-        <button onclick="openModal('walletModal')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-amber-500/30" data-i18n="ordersBtn">Orders</button>
+        <button onclick="openModal('walletModal')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-amber-500/30" data-i18n="ordersBtn">Orders & Track</button>
       </div>
     </div>
   </header>
 
   <section class="py-10 px-4 border-b border-slate-800/80">
     <div class="max-w-4xl mx-auto text-center space-y-4">
-      <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold" data-i18n="badge">0% Bank Limits • Instant USDT Escrow</span>
+      <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold" data-i18n="badge">Watermark Preview • Pay After Like • USDT Escrow</span>
       <h1 class="text-2xl sm:text-4xl font-extrabold text-white leading-tight" data-i18n="heroTitle">Hire Global Talent & Sell Digital Services with USDT</h1>
-      <p class="text-slate-400 text-sm max-w-2xl mx-auto" data-i18n="heroSub">Connect with verified freelancers worldwide. Safe escrow payments, 10% low fee, and instant crypto withdrawals.</p>
+      <p class="text-slate-400 text-sm max-w-2xl mx-auto" data-i18n="heroSub">Upload your photo or task, watch watermarked preview in-app, press Like & Pay USDT to unlock download instantly.</p>
       <div class="max-w-xl mx-auto flex gap-2 pt-2">
         <input id="searchInput" oninput="renderServices()" type="text" placeholder="Search services (Logo, AI Video, Website, Translation)..." class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500" />
       </div>
@@ -55,112 +59,114 @@
     </div>
     <div id="servicesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
   </main>
-
-  <div id="orderModal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-4">
+    <div id="orderModal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-4">
     <div class="card-glass rounded-2xl max-w-md w-full p-6 space-y-3 border border-slate-700">
       <div class="flex justify-between items-center">
-        <h3 class="font-bold text-lg text-white" data-i18n="checkoutTitle">Checkout with USDT (TRC20)</h3>
+        <h3 class="font-bold text-lg text-white" data-i18n="orderModalTitle">Send Task & Upload Photo/File</h3>
         <button onclick="closeModal('orderModal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
       </div>
-      <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
+      <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
         <p id="modalServiceTitle" class="font-semibold text-sm text-emerald-400"></p>
-        <p class="text-xs text-slate-400"><span data-i18n="totalPay">Total Escrow Amount:</span> <strong id="modalServicePrice" class="text-amber-400 text-base"></strong></p>
+        <p class="text-xs text-slate-400">Price: <strong id="modalServicePrice" class="text-amber-400"></strong> (Pay after watching watermark preview & pressing Like)</p>
       </div>
-      <div class="space-y-1">
-        <label class="text-xs text-slate-400 block" data-i18n="walletLabel">Send exact USDT (TRC20) to Platform Escrow Address:</label>
-        <div class="flex gap-2">
-          <input id="platformWallet" readonly value="TLqnHZWBcEcv8BZQAoTpcANnuu2NEWMsu7" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-amber-300 font-mono" />
-          <button onclick="copyWallet()" class="px-3 py-2 rounded-lg bg-slate-800 text-xs font-bold text-white" data-i18n="copyBtn">Copy</button>
-        </div>
-      </div>
-      <input id="buyerContact" type="text" placeholder="Your Telegram / WhatsApp / Email for delivery" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
-      <input id="txInput" type="text" placeholder="Paste Transaction Hash (TxID) after payment" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
-      <button id="submitOrderBtn" onclick="confirmOrder()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm" data-i18n="confirmPayBtn">Confirm USDT Order</button>
+      <label class="text-xs text-slate-300 block">1. Upload your photo or project file for the editor:</label>
+      <input id="buyerFileInput" type="file" class="w-full text-xs text-slate-300 bg-slate-900 p-2 rounded-xl border border-slate-700" />
+      <input id="buyerContact" type="text" placeholder="2. Your Telegram / WhatsApp / Email" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+      <button id="submitOrderBtn" onclick="submitTaskOrder()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">Send Photo & Request Preview</button>
     </div>
   </div>
-    <div id="postModal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-4">
+
+  <div id="postModal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-4">
     <div class="card-glass rounded-2xl max-w-md w-full p-6 space-y-3 border border-slate-700">
       <div class="flex justify-between items-center">
         <h3 class="font-bold text-lg text-white" data-i18n="postModalTitle">List Your Global Service</h3>
         <button onclick="closeModal('postModal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
       </div>
-      <input id="newTitle" type="text" placeholder="Service Title (e.g. Modern Logo Design)" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
-      <select id="newCat" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
-        <option value="design">Design & Logo</option>
+      <input id="newTitle" type="text" placeholder="Service Title (e.g. Pro Video Edit & Color)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+      <select id="newCat" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
         <option value="ai">AI & Video</option>
+        <option value="design">Design & Logo</option>
         <option value="dev">Web & Apps</option>
         <option value="writing">Translation & SEO</option>
       </select>
       <div class="grid grid-cols-2 gap-2">
-        <input id="newPrice" type="number" placeholder="Price (USDT)" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
-        <input id="newDays" type="number" placeholder="Delivery (Days)" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+        <input id="newPrice" type="number" placeholder="Price (USDT)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+        <input id="newDays" type="number" placeholder="Delivery (Days)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
       </div>
-      <input id="newSeller" type="text" placeholder="Your Name / Studio" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
-      <input id="newContact" type="text" placeholder="Telegram / WhatsApp (@username or +93...)" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+      <input id="newSeller" type="text" placeholder="Your Name / Studio" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+      <input id="newContact" type="text" placeholder="Telegram / WhatsApp (@username)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+      <input id="newSellerWallet" type="text" placeholder="Your USDT (TRC20) Wallet to receive 90% payout" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/40 text-xs text-amber-300 font-mono" />
       <button id="publishBtn" onclick="addService()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm" data-i18n="publishBtn">Publish Service Live</button>
     </div>
   </div>
 
-  <div id="walletModal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-4">
-    <div class="card-glass rounded-2xl max-w-md w-full p-6 space-y-4 border border-slate-700">
+  <div id="walletModal" class="fixed inset-0 z-50 hidden bg-black/90 flex items-center justify-center p-4">
+    <div class="card-glass rounded-2xl max-w-lg w-full p-6 space-y-4 border border-slate-700 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center">
-        <h3 class="font-bold text-lg text-white" data-i18n="walletModalTitle">Recent Global Orders</h3>
+        <h3 class="font-bold text-lg text-white">Live Orders • Preview • Like & Unlock</h3>
         <button onclick="closeModal('walletModal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
       </div>
-      <div id="ordersList" class="max-h-64 overflow-y-auto space-y-2 text-xs"></div>
+      <div id="ordersList" class="space-y-4 text-xs"></div>
     </div>
   </div>
 
-  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/90 flex items-center justify-center p-4">
+  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/95 flex items-center justify-center p-4">
     <div class="card-glass rounded-2xl max-w-lg w-full p-6 space-y-4 border border-amber-500/40 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center">
-        <h3 class="font-bold text-lg text-amber-400">Admin Dashboard (Owner Only)</h3>
+        <h3 class="font-bold text-lg text-amber-400">Admin Payout & Escrow Panel</h3>
         <button onclick="closeModal('adminModal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
       </div>
       <div class="grid grid-cols-2 gap-3 text-center">
         <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
-          <span class="text-[11px] text-slate-400 block">Total Approved Volume</span>
+          <span class="text-[11px] text-slate-400 block">Paid Volume</span>
           <strong id="adminTotal" class="text-lg text-white">0.00 USDT</strong>
         </div>
         <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
-          <span class="text-[11px] text-slate-400 block">Your Net Profit (10%)</span>
+          <span class="text-[11px] text-slate-400 block">Your 10% Commission</span>
           <strong id="adminProfit" class="text-lg text-emerald-400">0.00 USDT</strong>
         </div>
       </div>
-      <div id="adminOrdersList" class="space-y-2 text-xs"></div>
+      <div id="adminOrdersList" class="space-y-3 text-xs"></div>
     </div>
   </div>
 
   <footer class="border-t border-slate-800 py-5 text-center text-xs text-slate-500 space-x-3">
-    <span>NexaMarket Global • Powered by USDT Escrow • 2026</span>
-    <button onclick="openAdmin()" class="text-slate-600 hover:text-amber-400 underline">Admin</button>
+    <span>NexaMarket Global • Protected Preview & USDT Escrow • 2026</span>
+    <button onclick="openAdmin()" class="text-slate-500 hover:text-amber-400 underline">Admin</button>
   </footer>
-    <script>
+   <script>
     const SB_URL = "https://" + "yfhhhofnhvspfbratxrg." + "supabase." + "co";
     const SB_KEY = "sb_publishable_ALQqgR9diS7-n6hH9eafqA_cMp4FTq0";
+    const PLATFORM_WALLET = "TLqnHZWBcEcv8BZQAoTpcANnuu2NEWMsu7";
     const HEADERS = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json", "Prefer": "return=representation" };
 
     let lang = "en", currentCat = "all", selectedService = null, services = [], orders = [];
     const dict = {
       en: {
-        tagline: "Global USDT Freelance Hub", postBtn: "+ Post Service", ordersBtn: "Orders", badge: "0% Bank Limits • Instant USDT Escrow",
-        heroTitle: "Hire Global Talent & Sell Digital Services with USDT", heroSub: "Connect with verified freelancers worldwide. Safe escrow payments, 10% low fee, and instant crypto withdrawals.",
+        tagline: "Global USDT Freelance Hub", postBtn: "+ Post Service", ordersBtn: "Orders & Track", badge: "Watermark Preview • Pay After Like • USDT Escrow",
+        heroTitle: "Hire Global Talent & Sell Digital Services with USDT", heroSub: "Upload your photo or task, watch watermarked preview in-app, press Like & Pay USDT to unlock download instantly.",
         catAll: "All", catDesign: "Design & Logo", catAi: "AI & Video", catDev: "Web & Apps", catWriting: "Translation & SEO",
-        featuredTitle: "Live Global Services", available: "services live", checkoutTitle: "Checkout with USDT (TRC20)",
-        totalPay: "Total Escrow Amount:", walletLabel: "Send exact USDT (TRC20) to Platform Escrow Address:", copyBtn: "Copy",
-        confirmPayBtn: "Confirm USDT Order", postModalTitle: "List Your Global Service", publishBtn: "Publish Service Live",
-        walletModalTitle: "Recent Global Orders", orderBtn: "Order (USDT)"
+        featuredTitle: "Live Global Services", available: "services live", orderBtn: "Send Photo / Order"
       },
       fa: {
-        tagline: "بازارچه جهانی خدمات با تتر", postBtn: "+ ثبت خدمت جدید", ordersBtn: "سفارش‌ها", badge: "بدون محدودیت بانکی • پرداخت امن با تتر",
-        heroTitle: "استخدام متخصصان جهانی و فروش خدمات دیجیتال با تتر (USDT)", heroSub: "اتصال مستقیم خریداران و فریلنسرهای سراسر دنیا با کارمزد ۱۰٪ و تسویه فوری ارز دیجیتال.",
-        catAll: "همه خدمات", catDesign: "طراحی و لوگو", catAi: "هوش مصنوعی و ویدیو", catDev: "سایت و اپلیکیشن", catWriting: "ترجمه و تولید محتوا",
-        featuredTitle: "خدمات فعال بین‌المللی", available: "خدمت فعال", checkoutTitle: "پرداخت امن با تتر (شبکه TRC20)",
-        totalPay: "مبلغ کل سفارش:", walletLabel: "مبلغ دقیق USDT (TRC20) را به کیف پول امانت پلتفرم بفرستید:", copyBtn: "کپی",
-        confirmPayBtn: "تایید و ثبت سفارش", postModalTitle: "ثبت خدمت جدید در بازارچه جهانی", publishBtn: "انتشار آنلاین خدمت",
-        walletModalTitle: "سفارش‌های ثبت‌شده", orderBtn: "سفارش با تتر"
+        tagline: "بازارچه جهانی خدمات با تتر", postBtn: "+ ثبت خدمت جدید", ordersBtn: "پیگیری و پیش‌نمایش", badge: "پیش‌نمایش قفل‌شده • پرداخت پس از پسندیدن",
+        heroTitle: "ثبت سفارش، تماشای پیش‌نمایش و پرداخت امن با تتر (USDT)", heroSub: "عکس یا فایل خود را بفرستید، ویدیوی ادیت‌شده را با واترمارک در سایت ببینید و پس از پسندیدن، با پرداخت تتر دانلود کنید.",
+        catAll: "همه خدمات", catDesign: "طراحی و لوگو", catAi: "هوش مصنوعی و ویدیو", catDev: "سایت و اپلیکیشن", catWriting: "ترجمه و محتوا",
+        featuredTitle: "خدمات فعال بین‌المللی", available: "خدمت فعال", orderBtn: "ارسال عکس و سفارش"
       }
     };
+
+    async function uploadMedia(file) {
+      if (!file) return "";
+      const ext = file.name.split('.').pop();
+      const path = Date.now() + "_" + Math.random().toString(36).slice(2, 7) + "." + ext;
+      const res = await fetch(SB_URL + "/storage/v1/object/media/" + path, {
+        method: "POST",
+        headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": file.type || "application/octet-stream" },
+        body: file
+      });
+      return res.ok ? (SB_URL + "/storage/v1/object/public/media/" + path) : "";
+    }
 
     async function loadData() {
       try {
@@ -193,7 +199,8 @@
       });
       renderServices();
     }
-         function renderServices() {
+
+    function renderServices() {
       const q = (document.getElementById("searchInput").value || "").toLowerCase();
       const filtered = services.filter(s => (currentCat === "all" || s.cat === currentCat) && s.title.toLowerCase().includes(q));
       document.getElementById("serviceCount").innerText = filtered.length;
@@ -218,14 +225,54 @@
         </div>
       `).join("");
     }
-
-    function renderOrders() {
-      document.getElementById("ordersList").innerHTML = orders.length
-        ? orders.map(o => `<div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex justify-between items-center"><div><p class="font-semibold text-white">${o.service_title}</p><span class="text-[10px] text-slate-400">Status: ${o.status}</span></div><strong class="text-emerald-400">${o.price} USDT</strong></div>`).join("")
-        : `<p class="text-slate-500 text-center py-4">No orders yet.</p>`;
-    }
-
-    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+        function renderOrders() {
+      document.getElementById("ordersList").innerHTML = orders.length ? orders.map(o => {
+        const isVideo = o.preview_file && /\.(mp4|webm|mov)$/i.test(o.preview_file);
+        return `
+        <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2.5">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-white">#${o.id} — ${o.service_title}</span>
+            <span class="text-amber-400 font-bold">${o.price} USDT</span>
+          </div>
+          ${o.buyer_file ? `<div class="text-[11px]"><a href="${o.buyer_file}" target="_blank" class="text-sky-400 underline">Download Buyer Photo/Task File</a></div>` : ""}
+          ${!o.preview_file ? `
+            <div class="p-2.5 rounded-lg bg-slate-950 border border-dashed border-slate-700 space-y-1.5">
+              <p class="text-[11px] text-amber-300">Editor Area: Upload completed video/image for preview:</p>
+              <input id="prevInput_${o.id}" type="file" class="w-full text-[11px] text-slate-300" />
+              <button onclick="uploadPreview(${o.id})" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px]">Upload Preview File</button>
+            </div>
+          ` : o.status === "approved" ? `
+            <div class="p-2.5 rounded-lg bg-emerald-950/40 border border-emerald-500/40 space-y-2">
+              <p class="text-emerald-400 font-bold">Payment Verified! Download Unlocked:</p>
+              <a href="${o.preview_file}" download target="_blank" class="inline-block px-4 py-2 rounded-lg bg-emerald-500 text-slate-950 font-bold">Download Original File</a>
+            </div>
+          ` : `
+            <div class="space-y-2">
+              <div class="wm-box rounded-xl border border-amber-500/40 bg-black" oncontextmenu="return false">
+                ${isVideo
+                  ? `<video src="${o.preview_file}" controls controlsList="nodownload noremoteplayback" disablePictureInPicture class="w-full max-h-56"></video>`
+                  : `<img src="${o.preview_file}" class="w-full max-h-56 object-contain" />`}
+                <div class="wm-overlay"><div class="wm-text">NEXAMARKET PREVIEW<br/>PAY USDT TO UNLOCK</div></div>
+              </div>
+              ${!o.liked ? `
+                <button onclick="likeOrder(${o.id})" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">Like Preview & Proceed to USDT Payment</button>
+              ` : `
+                <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/40 space-y-2">
+                  <p class="text-[11px] text-emerald-300">Send exact <strong>${o.price} USDT (TRC20)</strong> to Escrow Wallet:</p>
+                  <div class="flex gap-1">
+                    <input readonly value="${PLATFORM_WALLET}" class="w-full px-2 py-1.5 rounded bg-slate-900 text-[10px] text-amber-300 font-mono" />
+                    <button onclick="navigator.clipboard.writeText('${PLATFORM_WALLET}');alert('Copied!')" class="px-2.5 py-1 rounded bg-slate-800 text-white font-bold">Copy</button>
+                  </div>
+                  <input id="tx_${o.id}" type="text" placeholder="Paste Tron TxID after sending USDT" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                  <button id="verifyBtn_${o.id}" onclick="verifyAndUnlock(${o.id}, ${o.price})" class="w-full py-2 rounded-lg bg-emerald-500 text-slate-950 font-bold">Verify TxID & Unlock Download</button>
+                </div>
+              `}
+            </div>
+          `}
+        </div>`;
+      }).join("") : `<p class="text-slate-500 text-center py-4">No active orders yet.</p>`;
+        }
+         function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
     function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
     function openOrder(id) {
@@ -236,26 +283,59 @@
       openModal("orderModal");
     }
 
-    function copyWallet() {
-      navigator.clipboard.writeText(document.getElementById("platformWallet").value);
-      alert("USDT Wallet Address Copied!");
-    }
-
-    async function confirmOrder() {
-      const tx = document.getElementById("txInput").value.trim();
+    async function submitTaskOrder() {
+      const file = document.getElementById("buyerFileInput").files[0];
       const contact = document.getElementById("buyerContact").value.trim();
-      if (tx.length < 6) return alert("Please enter valid Transaction Hash (TxID).");
+      if (!file) return alert("Please upload your photo or file first.");
       const btn = document.getElementById("submitOrderBtn");
-      btn.disabled = true; btn.innerText = "Saving...";
+      btn.disabled = true; btn.innerText = "Uploading file...";
+      const fileUrl = await uploadMedia(file);
       await fetch(SB_URL + "/rest/v1/orders", {
         method: "POST", headers: HEADERS,
-        body: JSON.stringify({ service_title: selectedService.title, price: selectedService.price, tx_id: tx, buyer_contact: contact, status: "pending" })
+        body: JSON.stringify({ service_title: selectedService.title, price: selectedService.price, seller_wallet: selectedService.seller_wallet || "", buyer_file: fileUrl, buyer_contact: contact, tx_id: "awaiting_preview", status: "in_progress" })
       });
-      btn.disabled = false; btn.innerText = dict[lang].confirmPayBtn;
-      document.getElementById("txInput").value = "";
+      btn.disabled = false; btn.innerText = "Send Photo & Request Preview";
       closeModal("orderModal");
       await loadData();
       openModal("walletModal");
+    }
+
+    async function uploadPreview(id) {
+      const file = document.getElementById("prevInput_" + id).files[0];
+      if (!file) return alert("Select edited video or image file.");
+      const url = await uploadMedia(file);
+      await fetch(SB_URL + "/rest/v1/orders?id=eq." + id, {
+        method: "PATCH", headers: HEADERS, body: JSON.stringify({ preview_file: url, status: "preview_ready" })
+      });
+      await loadData();
+    }
+
+    async function likeOrder(id) {
+      await fetch(SB_URL + "/rest/v1/orders?id=eq." + id, {
+        method: "PATCH", headers: HEADERS, body: JSON.stringify({ liked: true })
+      });
+      await loadData();
+    }
+
+    async function verifyAndUnlock(id, expectedPrice) {
+      const tx = document.getElementById("tx_" + id).value.trim();
+      if (tx.length < 10) return alert("Please enter valid Tron Transaction Hash (TxID).");
+      const btn = document.getElementById("verifyBtn_" + id);
+      btn.disabled = true; btn.innerText = "Checking Tron Blockchain...";
+      let verified = false;
+      try {
+        const res = await fetch("https://tronscanapi.com" + tx);
+        const data = await res.json();
+        const trc20 = data.trc20TransferInfo || [];
+        verified = trc20.some(t => t.to_address === PLATFORM_WALLET && Number(t.amount_str) / 1e6 >= Number(expectedPrice) * 0.98);
+      } catch (e) {}
+      await fetch(SB_URL + "/rest/v1/orders?id=eq." + id, {
+        method: "PATCH", headers: HEADERS,
+        body: JSON.stringify({ tx_id: tx, status: verified ? "approved" : "pending_review" })
+      });
+      btn.disabled = false;
+      alert(verified ? "USDT Payment Verified Automatically! Download is now unlocked." : "TxID submitted for instant Admin verification.");
+      await loadData();
     }
 
     async function addService() {
@@ -265,14 +345,15 @@
       const days = Number(document.getElementById("newDays").value) || 2;
       const seller = document.getElementById("newSeller").value.trim() || "Verified Pro";
       const contact = document.getElementById("newContact").value.trim();
-      if (!title || price <= 0) return alert("Please fill title and price in USDT.");
+      const seller_wallet = document.getElementById("newSellerWallet").value.trim();
+      if (!title || price <= 0) return alert("Please enter title and price.");
       const btn = document.getElementById("publishBtn");
       btn.disabled = true; btn.innerText = "Publishing...";
       await fetch(SB_URL + "/rest/v1/services", {
         method: "POST", headers: HEADERS,
-        body: JSON.stringify({ title, cat, price, days, seller, contact, rating: "5.0" })
+        body: JSON.stringify({ title, cat, price, days, seller, contact, seller_wallet, rating: "5.0" })
       });
-      btn.disabled = false; btn.innerText = dict[lang].publishBtn;
+      btn.disabled = false; btn.innerText = "Publish Service Live";
       closeModal("postModal");
       await loadData();
     }
@@ -283,18 +364,23 @@
       const approved = orders.filter(o => o.status === "approved").reduce((a, b) => a + Number(b.price), 0);
       document.getElementById("adminTotal").innerText = approved.toFixed(2) + " USDT";
       document.getElementById("adminProfit").innerText = (approved * 0.1).toFixed(2) + " USDT";
-      document.getElementById("adminOrdersList").innerHTML = orders.map(o => `
+      document.getElementById("adminOrdersList").innerHTML = orders.map(o => {
+        const payout = (Number(o.price) * 0.9).toFixed(2);
+        return `
         <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-          <div class="flex justify-between font-bold text-white"><span>${o.service_title}</span><span class="text-amber-400">${o.price} USDT</span></div>
+          <div class="flex justify-between font-bold text-white"><span>#${o.id} ${o.service_title}</span><span class="text-amber-400">${o.price} USDT</span></div>
           <p class="text-[11px] text-slate-400 break-all">TxID: ${o.tx_id}</p>
-          <p class="text-[11px] text-emerald-300">Buyer: ${o.buyer_contact || "N/A"} • Status: ${o.status}</p>
-          ${o.status === "pending" ? `<button onclick="approveOrder(${o.id})" class="mt-1 px-3 py-1 rounded bg-emerald-500 text-slate-950 font-bold">Approve Payment</button>` : ""}
-        </div>
-      `).join("");
+          <p class="text-[11px] text-emerald-300">Editor 90% Payout: <strong>${payout} USDT</strong> → <span class="font-mono">${o.seller_wallet || "No wallet"}</span></p>
+          <div class="flex gap-2 pt-1">
+            ${o.status !== "approved" ? `<button onclick="adminApprove(${o.id})" class="px-3 py-1 rounded bg-emerald-500 text-slate-950 font-bold">Approve & Unlock</button>` : `<span class="text-emerald-400 font-bold">Unlocked</span>`}
+            ${o.seller_wallet ? `<button onclick="navigator.clipboard.writeText('${o.seller_wallet}');alert('Editor Wallet Copied! Send ${payout} USDT')" class="px-3 py-1 rounded bg-amber-500 text-slate-950 font-bold">Copy Editor Wallet (${payout} USDT)</button>` : ""}
+          </div>
+        </div>`;
+      }).join("");
       openModal("adminModal");
     }
 
-    async function approveOrder(id) {
+    async function adminApprove(id) {
       await fetch(SB_URL + "/rest/v1/orders?id=eq." + id, {
         method: "PATCH", headers: HEADERS, body: JSON.stringify({ status: "approved" })
       });
@@ -303,8 +389,7 @@
     }
 
     loadData();
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
   </script>
-      <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
-
 </body>
 </html>
