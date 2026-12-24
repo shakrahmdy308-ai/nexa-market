@@ -393,18 +393,33 @@
       await loadData();
       openAdmin();
     }
-         async function deleteService(id) {
+             async function deleteService(id) {
       const s = services.find(x => x.id === id);
       if (!s) return;
-      const key = prompt("Enter your Seller Wallet (TRC20) or Admin Password to delete this service:");
-      if (!key) return;
-      if (key.trim() !== (s.seller_wallet || "").trim() && key.trim() !== "NexaAdmin2026") {
-        return alert("Wrong wallet or password! Only the owner can delete this service.");
-      }
-      await fetch(SB_URL + "/rest/v1/services?id=eq." + id, { method: "DELETE", headers: HEADERS });
-      alert("Service deleted!");
-      await loadData();
-         }
+      const modal = document.createElement("div");
+      modal.className = "fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4";
+      modal.innerHTML = `
+        <div class="card-glass rounded-2xl max-w-sm w-full p-5 space-y-3 border border-rose-500/40">
+          <h3 class="font-bold text-white text-base">حذف آگهی / Delete Service</h3>
+          <p class="text-xs text-slate-300">آدرس کیف پول فروشنده یا رمز مدیریت را وارد کنید:</p>
+          <input id="delKeyInput" type="text" placeholder="TRC20 Wallet or Admin Password" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+          <div class="flex gap-2">
+            <button id="cancelDelBtn" class="w-1/2 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">انصراف</button>
+            <button id="confirmDelBtn" class="w-1/2 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">تایید و حذف</button>
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+      document.getElementById("cancelDelBtn").onclick = () => modal.remove();
+      document.getElementById("confirmDelBtn").onclick = async () => {
+        const key = document.getElementById("delKeyInput").value.trim();
+        if (key !== (s.seller_wallet || "").trim() && key !== "NexaAdmin2026") {
+          return alert("رمز یا کیف پول اشتباه است!");
+        }
+        await fetch(SB_URL + "/rest/v1/services?id=eq." + id, { method: "DELETE", headers: HEADERS });
+        modal.remove();
+        await loadData();
+      };
+    }
 
     loadData();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
