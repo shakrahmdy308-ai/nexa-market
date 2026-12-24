@@ -393,6 +393,18 @@
       await loadData();
       openAdmin();
     }
+         async function deleteService(id) {
+      const s = services.find(x => x.id === id);
+      if (!s) return;
+      const key = prompt("Enter your Seller Wallet (TRC20) or Admin Password to delete this service:");
+      if (!key) return;
+      if (key.trim() !== (s.seller_wallet || "").trim() && key.trim() !== "NexaAdmin2026") {
+        return alert("Wrong wallet or password! Only the owner can delete this service.");
+      }
+      await fetch(SB_URL + "/rest/v1/services?id=eq." + id, { method: "DELETE", headers: HEADERS });
+      alert("Service deleted!");
+      await loadData();
+         }
 
     loadData();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
