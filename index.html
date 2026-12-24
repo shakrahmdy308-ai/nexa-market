@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexaMarket — Global Digital Services & Freelance Marketplace (USDT)</title>
+    <  <script>document.write('<scr'+'ipt src="https://cdn.'+'tailwindcss.com"></scr'+'ipt>');</script>
+  
+  <style>
+    body { font-family: 'Inter', 'Vazirmatn', sans-serif; background-color: #090d16; color: #f8fafc; }
+    .gold-grad { background: linear-gradient(135deg, #10b981 0%, #059669 50%, #f59e0b 100%); }
+    .card-glass { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.12); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="sticky top-0 z-40 card-glass border-b border-slate-800 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl gold-grad flex items-center justify-center font-extrabold text-slate-950 text-lg shadow-lg">N</div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-white">Nexa<span class="text-emerald-400">Market</span></span>
+          <span class="block text-[10px] text-amber-400 font-semibold uppercase tracking-wider" data-i18n="tagline">Global USDT Freelance Hub</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleLang()" id="langBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 border border-slate-700">فارسی / دری</button>
+        <button onclick="openModal('postModal')" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow" data-i18n="postBtn">+ Post Service</button>
+        <button onclick="openModal('walletModal')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-amber-500/30">
+          <span id="headerBalance">0.00</span> USDT
+        </button>
+      </div>
+    </div>
+  </header>
+   <section class="relative overflow-hidden py-10 px-4 border-b border-slate-800/80">
+    <div class="max-w-4xl mx-auto text-center space-y-4">
+      <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold" data-i18n="badge">0% Bank Limits • Instant USDT Escrow</span>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-white leading-tight" data-i18n="heroTitle">Hire Global Talent & Sell Digital Services with USDT</h1>
+      <p class="text-slate-400 text-sm max-w-2xl mx-auto" data-i18n="heroSub">Connect with verified freelancers worldwide. Safe escrow payments, 10% low fee, and instant crypto withdrawals.</p>
+      <div class="max-w-xl mx-auto flex gap-2 pt-2">
+        <input id="searchInput" oninput="renderServices()" type="text" placeholder="Search services (e.g. Logo, AI Video, Website, Translation)..." class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500" />
+      </div>
+      <div class="flex flex-wrap justify-center gap-2 pt-2 text-xs">
+        <button onclick="setCat('all')" class="cat-btn px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold" data-cat="all" data-i18n="catAll">All</button>
+        <button onclick="setCat('design')" class="cat-btn px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300" data-cat="design" data-i18n="catDesign">Design & Logo</button>
+        <button onclick="setCat('ai')" class="cat-btn px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300" data-cat="ai" data-i18n="catAi">AI & Video</button>
+        <button onclick="setCat('dev')" class="cat-btn px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300" data-cat="dev" data-i18n="catDev">Web & Apps</button>
+        <button onclick="setCat('writing')" class="cat-btn px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300" data-cat="writing" data-i18n="catWriting">Translation & SEO</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-6xl mx-auto w-full px-4 py-8 flex-1">
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="text-lg font-bold text-white" data-i18n="featuredTitle">Featured Global Services</h2>
+      <span class="text-xs text-slate-400"><span id="serviceCount">0</span> <span data-i18n="available">services available</span></span>
+    </div>
+    <div id="servicesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </main>
+
+  
